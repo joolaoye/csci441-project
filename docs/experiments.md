@@ -51,7 +51,7 @@ uv run python scripts/report.py compare --type augmentation \
 uv run python scripts/report.py dataset --manifest configs/splits/gtsrb_v1.json
 ```
 
-`run` writes learning curves, confusion matrices, a per-class F1 plot, and per-class scores. For a training augmentation preview, use an augmented run and pass `--data-root`. Use `report.py conditions --help` to preview the evaluation transformations on dataset images.
+`run` writes learning curves, confusion matrices, a per-class F1 plot, and per-class scores. It uses the latest saved clean evaluation for the requested split and can fall back to training metrics for validation. Pass `--split test` to use saved clean test scores. For a training augmentation preview, use an augmented run and pass `--data-root`. Use `report.py conditions --help` to preview the evaluation transformations on dataset images.
 
 `compare` uses validation evaluations and writes CSV, LaTeX, and PNG files under `artifacts/comparisons/`. Compared runs must use compatible training settings, the same validation images, and the same condition parameters. The final report's test scores come from the archived test evaluation JSON files in [`shared/`](../shared/).
 
@@ -61,4 +61,4 @@ uv run python scripts/report.py dataset --manifest configs/splits/gtsrb_v1.json
 2. Use the same settings in the run's `config.yaml` with your own `--data-root`. The portable presets use the same training settings. The preset `rotation_only.yaml` corresponds to the archive `shared/rotate_only/`.
 3. Compare the selected checkpoint's validation metrics and the relevant evaluation records. CPU and GPU runs may differ slightly. In a copy of a preset, `device: cpu` fixes the device class.
 
-See the [sharing guide](../shared/README.md) for the files kept with an archived run and the [report guide](../reports/README.md) for LaTeX build commands. Local datasets, build products, logs, and new runs stay out of Git.
+See the [sharing guide](../shared/README.md) for the files kept with an archived run and the [report index](../reports/README.md) for the compiled PDFs. Local datasets, intermediate build files, logs, and new runs stay out of Git.

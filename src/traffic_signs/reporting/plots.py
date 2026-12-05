@@ -67,19 +67,32 @@ def row_normalize_confusion(matrix) -> np.ndarray:
 
 
 def load_split_evaluation(run_dir: Path, split: str) -> dict:
-    """Load the newest evaluation JSON for ``split``, or the training metrics file."""
-    matches = sorted((Path(run_dir) / "evaluations").glob(f"*_{split}.json"))
-    if matches:
-        return read_json(matches[-1])
-    metrics_path = Path(run_dir) / "metrics.json"
+    """Load the newest clean evaluation for the split, or matching training metrics."""
+    run_dir = Path(run_dir)
+    evaluations = run_dir / "evaluations"
+    for path in sorted(evaluations.glob("*.json"), reverse=True):
+        evaluation = read_json(path)
+        if evaluation.get("split") != split:
+            continue
+        condition = evaluation.get("condition")
+        if condition is None and path.stem.endswith(f"_{split}"):
+            # Older split-only records predate named conditions.
+            return evaluation
+        if (
+            isinstance(condition, dict)
+            and condition.get("name") == "clean"
+            and condition.get("type") == "none"
+        ):
+            return evaluation
+
+    metrics_path = run_dir / "metrics.json"
     if metrics_path.is_file():
         metrics = read_json(metrics_path)
         if metrics.get("split") == split:
             return metrics
     raise ReportError(
-        f"No {split} evaluation found in {run_dir}. "
-        "Training writes validation scores to metrics.json. "
-        "Score another split with scripts/evaluate.py before reporting it."
+        f"No clean {split} evaluation found in {run_dir}. "
+        f"Run scripts/evaluate.py with --split {split} --condition clean before reporting it."
     )
 
 

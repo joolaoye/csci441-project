@@ -17,6 +17,7 @@ from traffic_signs.reporting.plots import (
     enabled_augmentations,
     generate_dataset_report,
     generate_run_report,
+    load_split_evaluation,
     plot_confusion_matrices,
     read_history,
     row_normalize_confusion,
@@ -115,6 +116,58 @@ def test_history_reader_rejects_a_missing_metric(tmp_path):
     path.write_text("epoch,loss,accuracy,val_loss,val_accuracy\n1,0.5,0.4,,0.2\n", encoding="utf-8")
     with pytest.raises(ReportError, match="val_loss"):
         read_history(path)
+
+
+def test_run_report_uses_latest_clean_test_scores(tmp_path):
+    run_dir = _write_run(
+        tmp_path,
+        name="baseline",
+        seed=1,
+        accuracy=0.5,
+        macro_f1=0.4,
+        manifest_hash="abc",
+        augmentation={"rotation_degrees": 0, "brightness": 0, "zoom": 0},
+    )
+    evaluations = run_dir / "evaluations"
+    clean = {"name": "clean", "type": "none"}
+    clean_scores = evaluate_predictions([0, 0, 1], [0, 0, 1], num_classes=2)
+    selected = {"split": "test", "condition": clean, **clean_scores}
+    other_scores = evaluate_predictions([0, 1], [0, 0], num_classes=2)
+    write_json(
+        evaluations / "20261128_150000_test_clean_old.json",
+        {"split": "test", "condition": clean, **other_scores},
+    )
+    write_json(evaluations / "20261128_160312_test_clean_592aa98bc60ca551.json", selected)
+    write_json(
+        evaluations / "20261128_170000_test_rotation_newer.json",
+        {"split": "test", "condition": {"name": "rotation", "type": "rotation"}, **other_scores},
+    )
+    write_json(
+        evaluations / "20261128_180000_validation_clean_newer.json",
+        {"split": "validation", "condition": clean, **other_scores},
+    )
+
+    result = generate_run_report(run_dir, split="test", project_dir=tmp_path)
+
+    with (result["output_dir"] / "per_class.csv").open(encoding="utf-8") as handle:
+        scores = list(csv.DictReader(handle))
+    assert [int(row["support"]) for row in scores] == [2, 1]
+    assert [float(row["f1"]) for row in scores] == [1.0, 1.0]
+
+
+def test_test_report_requires_clean_scores_and_accepts_legacy_files(tmp_path):
+    evaluations = tmp_path / "evaluations"
+    write_json(tmp_path / "metrics.json", {"split": "validation"})
+    write_json(
+        evaluations / "20261128_170000_test_clean_renamed_rotation.json",
+        {"split": "test", "condition": {"name": "clean", "type": "rotation"}},
+    )
+    with pytest.raises(ReportError, match="No clean test evaluation"):
+        load_split_evaluation(tmp_path, "test")
+
+    legacy = {"split": "test", "num_samples": 2}
+    write_json(evaluations / "20261128_160000_test.json", legacy)
+    assert load_split_evaluation(tmp_path, "test") == legacy
 
 
 def test_run_report_writes_figures_from_saved_metrics(tmp_path):

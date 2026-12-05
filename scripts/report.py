@@ -31,7 +31,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
         "run",
         help="Write figures for one completed run.",
         description=(
-            "Read history.csv, the validation or test evaluation, and the split "
+            "Read history.csv, the clean validation or test evaluation, and the split "
             "manifest for one completed run. Figures are written under that run "
             "unless --output is set."
         ),
@@ -48,7 +48,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
         "--split",
         choices=("validation", "test"),
         default="validation",
-        help="Evaluation split to plot. Test requires an existing evaluation file.",
+        help="Clean evaluation split to plot. Test requires saved clean test scores.",
     )
     run.add_argument(
         "--data-root",
