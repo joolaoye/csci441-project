@@ -1,5 +1,5 @@
 # Shared baseline for the project. Pass this file to scripts/train.py.
-# training.yaml.example is available when someone wants to try other settings.
+# configs/training.yaml.example is available when someone wants to try other settings.
 experiment: baseline
 seed: 42
 device: auto

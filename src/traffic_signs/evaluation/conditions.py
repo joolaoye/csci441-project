@@ -29,7 +29,7 @@ def default_conditions_path(project_dir: Path) -> Path:
     local = project_dir / "evaluation.yaml"
     if local.is_file():
         return local
-    return project_dir / "evaluation.yaml.example"
+    return project_dir / "configs" / "evaluation.yaml.example"
 
 
 def load_conditions(path: Path | str) -> dict[str, dict]:

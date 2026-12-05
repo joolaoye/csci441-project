@@ -34,7 +34,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_shipped_evaluation_conditions_keep_generic_names():
-    conditions = load_conditions(ROOT / "evaluation.yaml.example")
+    conditions = load_conditions(ROOT / "configs" / "evaluation.yaml.example")
     assert load_conditions(ROOT / "evaluation.yaml") == conditions
     assert set(conditions) == {"clean", "rotation", "zoom", "brightness", "lowres"}
     assert conditions["clean"]["type"] == "none"
@@ -388,7 +388,8 @@ def test_five_condition_tables_cover_depth_and_augmentation(tmp_path):
 
 
 def test_local_evaluation_file_is_preferred_over_the_example(tmp_path):
-    example = tmp_path / "evaluation.yaml.example"
+    example = tmp_path / "configs" / "evaluation.yaml.example"
+    example.parent.mkdir()
     example.write_text("conditions:\n  clean:\n    type: none\n", encoding="utf-8")
     assert default_conditions_path(tmp_path) == example
     local = tmp_path / "evaluation.yaml"

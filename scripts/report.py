@@ -117,7 +117,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
         default=argparse.SUPPRESS,
         help=(
             "Evaluation conditions file. Omit this to use evaluation.yaml, "
-            "or evaluation.yaml.example when that copy does not exist."
+            "or configs/evaluation.yaml.example when that copy does not exist."
         ),
     )
     conditions.add_argument(

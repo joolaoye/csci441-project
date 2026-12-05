@@ -1,5 +1,5 @@
 # Shared evaluation conditions for the project.
-# evaluation.yaml.example is available when someone wants to try other values.
+# configs/evaluation.yaml.example is available when someone wants to try other values.
 conditions:
   clean:
     type: none

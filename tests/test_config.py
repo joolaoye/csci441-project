@@ -123,7 +123,7 @@ def test_empty_channel_list_is_rejected():
 
 
 def test_example_config_loads_without_a_dataset_directory():
-    example = load_config(ROOT / "training.yaml.example")
+    example = load_config(ROOT / "configs" / "training.yaml.example")
     assert "root" not in example["data"]
     assert example["experiment"] == "example"
     assert example["augmentation"] == {"rotation_degrees": 0.0, "brightness": 0.0, "zoom": 0.0}
@@ -135,7 +135,7 @@ def test_example_config_loads_without_a_dataset_directory():
 
 def test_shared_baseline_matches_the_example_protocol():
     baseline = load_config(ROOT / "configs" / "experiments" / "baseline.yaml")
-    example = load_config(ROOT / "training.yaml.example")
+    example = load_config(ROOT / "configs" / "training.yaml.example")
     assert baseline["experiment"] == "baseline"
     assert "root" not in baseline["data"]
     assert baseline["model"] == example["model"]

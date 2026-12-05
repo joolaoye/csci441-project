@@ -30,7 +30,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
             "    --data-root /path/to/gtsrb\n\n"
             "Use a preset from configs/experiments/ to reproduce a project run. "
             "For a new run, copy a preset, choose a new experiment name, and change "
-            "only the setting under study. training.yaml.example "
+            "only the setting under study. configs/training.yaml.example "
             "is for experiments outside that baseline. --data-root is required "
             "and is recorded in the run configuration."
         ),
