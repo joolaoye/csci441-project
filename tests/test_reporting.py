@@ -2,6 +2,7 @@
 
 import csv
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 import pytest
@@ -13,20 +14,16 @@ from traffic_signs.utils.config import ConfigError, load_config
 from traffic_signs.reporting.comparisons import compare_runs
 from traffic_signs.reporting.plots import (
     augmentation_panels,
-    count_annotations,
     enabled_augmentations,
     generate_dataset_report,
     generate_run_report,
     plot_confusion_matrices,
     read_history,
     row_normalize_confusion,
+    save_figure,
     write_per_class_csv,
 )
 from traffic_signs.utils.runs import write_json, write_yaml
-
-
-def test_count_annotations_leave_zero_cells_blank():
-    assert count_annotations([[4, 0], [0, 2]]) == [(0, 0, "4"), (1, 1, "2")]
 
 
 def test_confusion_matrix_size_comes_from_the_evaluation(tmp_path):
@@ -35,7 +32,15 @@ def test_confusion_matrix_size_comes_from_the_evaluation(tmp_path):
         "split": "validation",
         "confusion_matrix": [[2, 0, 1], [0, 0, 0], [0, 1, 3]],
     }
-    written = plot_confusion_matrices(evaluation, tmp_path, "mini")
+    with patch("traffic_signs.reporting.plots.save_figure", wraps=save_figure) as save:
+        written = plot_confusion_matrices(evaluation, tmp_path, "mini")
+    counts_axis = save.call_args_list[0].args[0].axes[0]
+    assert [(label.get_position(), label.get_text()) for label in counts_axis.texts] == [
+        ((0, 0), "2"),
+        ((2, 0), "1"),
+        ((1, 2), "1"),
+        ((2, 2), "3"),
+    ]
     names = {path.name for path in written}
     assert "confusion_matrix.png" in names
     assert "confusion_matrix_normalized.png" in names

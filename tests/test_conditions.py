@@ -20,7 +20,6 @@ from traffic_signs.evaluation.conditions import (
     normalize_condition,
 )
 from traffic_signs.evaluation.evaluate import (
-    evaluate_checkpoint,
     evaluate_conditions,
     requested_condition_names,
     score_split,
@@ -150,34 +149,26 @@ def test_clean_evaluation_matches_an_unconditioned_score_and_keeps_both_paramete
         num_classes=2,
         batch_size=2,
     )
-    clean_path = tmp_path / "conditions.yaml"
-    clean_path.write_text("conditions:\n  clean:\n    type: none\n  rotation:\n    type: rotation\n    degrees: 10\n", encoding="utf-8")
-    clean = evaluate_checkpoint(
+    conditions_path = tmp_path / "conditions.yaml"
+    conditions_path.write_text("conditions:\n  clean:\n    type: none\n  rotation:\n    type: rotation\n    degrees: 10\n", encoding="utf-8")
+    clean, first = evaluate_conditions(
         run_dir / "model.keras",
         "validation",
+        ["clean", "rotation"],
         project_dir=tmp_path,
         data_root=str(images),
-        condition="clean",
-        conditions_path=clean_path,
+        conditions_path=conditions_path,
     )
     assert clean["metrics"]["condition"]["type"] == "none"
     assert clean["metrics"]["accuracy"] == pytest.approx(plain["accuracy"])
-    first = evaluate_checkpoint(
-        run_dir / "model.keras",
-        "validation",
-        project_dir=tmp_path,
-        data_root=str(images),
-        condition="rotation",
-        conditions_path=clean_path,
-    )
     changed = tmp_path / "rotation15.yaml"
     changed.write_text("conditions:\n  clean:\n    type: none\n  rotation:\n    type: rotation\n    degrees: 15\n", encoding="utf-8")
-    second = evaluate_checkpoint(
+    (second,) = evaluate_conditions(
         run_dir / "model.keras",
         "validation",
+        ["rotation"],
         project_dir=tmp_path,
         data_root=str(images),
-        condition="rotation",
         conditions_path=changed,
     )
     assert first["results_path"] != second["results_path"]

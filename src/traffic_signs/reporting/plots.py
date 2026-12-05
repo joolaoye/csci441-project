@@ -400,18 +400,6 @@ def _curve(epochs, train, validation, checkpoint_epoch, path, *, title, ylabel) 
     return save_figure(figure, path)
 
 
-def count_annotations(matrix) -> list[tuple[int, int, str]]:
-    """Integer labels for cells that contain at least one image."""
-    values = np.asarray(matrix)
-    annotations = []
-    for row in range(values.shape[0]):
-        for column in range(values.shape[1]):
-            count = int(values[row, column])
-            if count:
-                annotations.append((row, column, str(count)))
-    return annotations
-
-
 def _heatmap(matrix, labels, path, *, title, colorbar, integer: bool) -> list[Path]:
     side = max(6.0, 0.22 * len(labels) + 2.0)
     if integer and len(labels) > 20:

@@ -1,0 +1,28 @@
+# RQ2: baseline with four 64-filter convolutional blocks and no augmentation.
+# Only `experiment` and `model.channels` differ from baseline.yaml.
+experiment: depth4
+seed: 42
+device: auto
+
+data:
+  split_manifest: configs/splits/gtsrb_v1.json
+  image_size: 48
+  num_classes: 43
+
+model:
+  channels: [64, 64, 64, 64]
+  kernel_size: 3
+  dropout: 0.2
+  dense_units: 128
+  min_spatial: 12
+
+training:
+  epochs: 42
+  batch_size: 64
+  learning_rate: 0.001
+  optimizer: adam
+
+augmentation:
+  rotation_degrees: 0
+  brightness: 0
+  zoom: 0

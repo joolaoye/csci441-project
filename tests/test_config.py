@@ -134,7 +134,7 @@ def test_example_config_loads_without_a_dataset_directory():
 
 
 def test_shared_baseline_matches_the_example_protocol():
-    baseline = load_config(ROOT / "baseline.yaml")
+    baseline = load_config(ROOT / "configs" / "experiments" / "baseline.yaml")
     example = load_config(ROOT / "training.yaml.example")
     assert baseline["experiment"] == "baseline"
     assert "root" not in baseline["data"]
@@ -143,6 +143,26 @@ def test_shared_baseline_matches_the_example_protocol():
     assert baseline["augmentation"] == example["augmentation"]
     assert baseline["data"] == example["data"]
     assert baseline["seed"] == example["seed"]
+
+
+@pytest.mark.parametrize(
+    ("experiment", "shared_run"),
+    [
+        ("baseline", "baseline"),
+        ("rotation_only", "rotate_only"),
+        ("zoom_only", "zoom_only"),
+        ("brightness_only", "brightness_only"),
+        ("combined", "combined"),
+        ("depth3", "depth3"),
+        ("depth4", "depth4"),
+    ],
+)
+def test_experiment_preset_matches_shared_run(experiment, shared_run):
+    preset = load_config(ROOT / "configs" / "experiments" / f"{experiment}.yaml")
+    recorded = load_config(ROOT / "shared" / shared_run / "config.yaml")
+    recorded["data"].pop("root", None)
+    assert preset["experiment"] == experiment
+    assert preset == recorded
 
 
 def test_experiment_name_can_be_an_artifact_folder_name():

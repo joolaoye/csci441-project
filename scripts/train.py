@@ -26,11 +26,11 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
         epilog=(
             "example:\n"
             "  uv run python scripts/train.py \\\n"
-            "    --config baseline.yaml \\\n"
+            "    --config configs/experiments/baseline.yaml \\\n"
             "    --data-root /path/to/gtsrb\n\n"
-            "baseline.yaml is the shared baseline. For another run, copy it, "
-            "set experiment to the folder name, such as depth3 or rotation10, "
-            "and change only the setting under study. training.yaml.example "
+            "Use a preset from configs/experiments/ to reproduce a project run. "
+            "For a new run, copy a preset, choose a new experiment name, and change "
+            "only the setting under study. training.yaml.example "
             "is for experiments outside that baseline. --data-root is required "
             "and is recorded in the run configuration."
         ),

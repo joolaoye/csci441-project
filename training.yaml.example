@@ -1,7 +1,7 @@
-# Experimental training configuration. The shared baseline is baseline.yaml.
+# Experimental training configuration. The shared baseline is configs/experiments/baseline.yaml.
 # Copy this file and pass the copy to scripts/train.py when trying other settings.
 # This example does not choose a dataset directory. Pass --data-root at training time.
-# experiment is the artifact folder name, for example depth2, depth3, or rotation10.
+# experiment is the artifact folder name, for example baseline, depth3, or rotation_only.
 # Training the same experiment again replaces artifacts/<experiment>.
 #
 # model.channels is one convolutional layer per entry.

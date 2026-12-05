@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write a track-aware split manifest for a local GTSRB extract."""
+"""Write a track-aware split manifest for the Kaggle GTSRB extract."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ class HelpFormatter(argparse.ArgumentDefaultsHelpFormatter, argparse.RawDescript
 def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
-            "Read an extracted 43-class GTSRB dataset and write a reproducible "
+            "Read the extracted Kaggle GTSRB dataset and write a reproducible "
             "track-aware split manifest. The split seed is independent of the "
             "training seed in the experiment YAML."
         ),
@@ -29,7 +29,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
             "example:\n"
             "  uv run python scripts/prepare.py \\\n"
             "    --path /path/to/gtsrb --seed 42\n\n"
-            "--path is required. Each person passes the folder where they extracted GTSRB.\n\n"
+            "--path is required. Use the folder where you extracted the Kaggle dataset.\n\n"
             "Existing manifests are left unchanged unless --overwrite is set."
         ),
         formatter_class=HelpFormatter,
@@ -37,7 +37,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument(
         "--path",
         required=True,
-        help="Extracted GTSRB folder (Kaggle Train.csv/Test.csv or the official archive). Required.",
+        help="Extracted Kaggle GTSRB folder containing Train.csv and Test.csv.",
     )
     parser.add_argument("--seed", type=int, default=42, help="Split seed. This is not the training seed.")
     parser.add_argument(
