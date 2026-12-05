@@ -1,50 +1,45 @@
 \documentclass[11pt,letterpaper]{article}
 
-\usepackage[T1]{fontenc}
 \usepackage[margin=1in]{geometry}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+
+% Tables, figures, and accented names in the final report.
+\usepackage[T1]{fontenc}
 \usepackage{booktabs}
 \usepackage{graphicx}
-\usepackage{caption}
-\usepackage{titlesec}
-\usepackage{fancyhdr}
+\usepackage[font=small,labelsep=period]{caption}
 \usepackage{placeins}
-\usepackage[skip=7pt plus 1pt,indent=0pt]{parskip}
-\usepackage{etoolbox}
-\usepackage{xurl}
-\usepackage[hidelinks]{hyperref}
-\hypersetup{
-  pdftitle={Multi-Class Traffic Sign Classification Using Convolutional Neural Networks},
-  pdfauthor={Joshua Olaoye, Chidubem Okoye, Mujahid Mohammed, Yohannes Nigusse, Kanchan Thakur}
-}
 
-% Page formatting shared with the proposal and experiment design.
+% Page formatting
 \pagestyle{fancy}
 \fancyhf{}
 \fancyfoot[R]{\footnotesize\bfseries Page \thepage}
 \renewcommand{\headrulewidth}{0pt}
 \renewcommand{\footrulewidth}{0pt}
-\widowpenalty=10000
-\clubpenalty=10000
 
+% Paragraph formatting
+\usepackage[skip=7pt plus 1pt,indent=0pt]{parskip}
+
+% Section formatting
 \titleformat{\section}
-  {\normalfont\normalsize\bfseries}{\thesection.}{0.5em}{\scshape}
+  {\normalfont\normalsize\bfseries}
+  {\thesection.}{0.5em}{\MakeUppercase}
+
+\titlespacing*{\section}
+  {0pt}{16pt}{6pt}
 \titleformat{\subsection}
-  {\normalfont\normalsize\bfseries}{\thesubsection}{0.5em}{}
-\titleformat{\subsubsection}
-  {\normalfont\normalsize\itshape}{}{0pt}{}
-\titlespacing*{\section}{0pt}{16pt}{6pt}
+  {\normalfont\normalsize\bfseries}
+  {\thesubsection}{0.5em}{}
 \titlespacing*{\subsection}{0pt}{10pt}{4pt}
 \titlespacing*{\subsubsection}{0pt}{7pt}{2pt}
 
+\widowpenalty=10000
+\clubpenalty=10000
 \setlength{\textfloatsep}{14pt plus 2pt minus 3pt}
-\setlength{\intextsep}{12pt plus 2pt minus 3pt}
-\captionsetup{labelsep=period,font=small,labelfont=bf}
 \graphicspath{{figures/}}
 \urlstyle{same}
-
-% Let the bibliography generate the numbered References section and link targets.
-\patchcmd{\thebibliography}{\section*{\refname}}{\section{\refname}}{}
-  {\PackageError{final-report}{Could not number the references heading}{}}
 
 \begin{document}
 
@@ -65,6 +60,8 @@
     Joshua Olaoye, Chidubem Okoye, Mujahid Mohammed,
     Yohannes Nigusse, Kanchan Thakur\par}
 \end{center}
+
+\vspace{1em}
 
 \section{Introduction}
 
@@ -139,8 +136,6 @@ Among the two-layer CNNs, brightness-only augmentation achieved the highest clea
 
 Clean test accuracy increased from 67.21\% to 90.85\% and 96.96\% as the number of convolutional layers increased from two to three and four. Clean macro-F1 also increased from 0.551 to 0.872 and 0.957. The four-layer CNN, trained without augmentation, outperformed all other configurations under every evaluation condition.
 
-\FloatBarrier
-
 \subsection{Discussion}
 
 \subsubsection*{RQ1: Data Augmentation}
@@ -159,6 +154,8 @@ The deeper models also had more parameters and different pooling placement, so w
 
 This study examined how data augmentation and CNN depth affect traffic-sign classification accuracy. Brightness-only augmentation achieved the highest clean test accuracy among the two-layer CNNs, while combined augmentation performed best under all four altered conditions among the two-layer CNNs. The four-layer CNN without augmentation outperformed all other configurations, achieving 96.96\% accuracy on clean test images. Our findings highlight the importance of evaluating models under varying visual conditions rather than relying on clean accuracy alone. Future work should investigate whether combining deeper CNN architectures with data augmentation further improves classification accuracy and whether these improvements persist across multiple training runs.
 
+\stepcounter{section}
+\renewcommand{\refname}{\thesection. References}
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 
@@ -166,7 +163,7 @@ This study examined how data augmentation and CNN depth affect traffic-sign clas
 \appendix
 \counterwithin{figure}{section}
 \titleformat{\section}
-  {\normalfont\normalsize\bfseries}{Appendix \thesection.}{0.5em}{\scshape}
+  {\normalfont\normalsize\bfseries}{Appendix \thesection.}{0.5em}{\MakeUppercase}
 
 \section{Project Resources}
 
@@ -184,14 +181,14 @@ Both comparisons use the same 12,630 held-out test images under the five evaluat
 
 \begin{figure}[!ht]
     \centering
-    \includegraphics[width=0.80\linewidth]{rq1_test_accuracy.png}
+    \includegraphics[width=0.77\linewidth]{rq1_test_accuracy.png}
     \caption{Test accuracy across augmentation strategies (RQ1).}
     \label{fig:aug-test}
 \end{figure}
 
 \begin{figure}[!ht]
     \centering
-    \includegraphics[width=0.80\linewidth]{rq2_test_accuracy.png}
+    \includegraphics[width=0.77\linewidth]{rq2_test_accuracy.png}
     \caption{Test accuracy across convolutional depths (RQ2).}
     \label{fig:depth-test}
 \end{figure}
