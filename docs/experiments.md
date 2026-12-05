@@ -25,7 +25,7 @@ uv run python scripts/evaluate.py --checkpoint shared/depth4/model.keras \
 
 Use validation for model selection and reserve the official test split for final scoring. Evaluation writes metrics and per-image predictions under the run's `evaluations/` directory. If you want to keep the archived run directory pristine while scoring, evaluate a local copy under `artifacts/`.
 
-The five conditions are defined in [`evaluation.yaml`](../evaluation.yaml). Clean uses standard preprocessing. The other conditions apply a fixed 10° counterclockwise rotation, 1.1× center zoom, a 0.1 brightness increase, or downsampling to 24×24 followed by resizing back to 48×48. The training transformations are configured separately in the preset YAML.
+The five conditions are defined in [`configs/evaluation.yaml`](../configs/evaluation.yaml). Clean uses standard preprocessing. The other conditions apply a fixed 10° counterclockwise rotation, 1.1× center zoom, a 0.1 brightness increase, or downsampling to 24×24 followed by resizing back to 48×48. The training transformations are configured separately in the preset YAML.
 
 For a single image:
 

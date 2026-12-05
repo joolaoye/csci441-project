@@ -35,7 +35,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_shipped_evaluation_conditions_keep_generic_names():
     conditions = load_conditions(ROOT / "configs" / "evaluation.yaml.example")
-    assert load_conditions(ROOT / "evaluation.yaml") == conditions
+    config = default_conditions_path(ROOT)
+    assert config == ROOT / "configs" / "evaluation.yaml"
+    assert load_conditions(config) == conditions
     assert set(conditions) == {"clean", "rotation", "zoom", "brightness", "lowres"}
     assert conditions["clean"]["type"] == "none"
     assert conditions["rotation"]["parameters"] == {"degrees": 10.0}
@@ -387,14 +389,14 @@ def test_five_condition_tables_cover_depth_and_augmentation(tmp_path):
         compare_runs([baseline, rotation], "augmentation", tmp_path / "bad-zoom", conditions=["zoom"])
 
 
-def test_local_evaluation_file_is_preferred_over_the_example(tmp_path):
+def test_active_evaluation_config_is_preferred_over_the_example(tmp_path):
     example = tmp_path / "configs" / "evaluation.yaml.example"
     example.parent.mkdir()
     example.write_text("conditions:\n  clean:\n    type: none\n", encoding="utf-8")
     assert default_conditions_path(tmp_path) == example
-    local = tmp_path / "evaluation.yaml"
-    local.write_text("conditions:\n  clean:\n    type: none\n", encoding="utf-8")
-    assert default_conditions_path(tmp_path) == local
+    active = tmp_path / "configs" / "evaluation.yaml"
+    active.write_text("conditions:\n  clean:\n    type: none\n", encoding="utf-8")
+    assert default_conditions_path(tmp_path) == active
 
 
 def test_one_evaluation_scores_every_requested_condition(tmp_path, monkeypatch):

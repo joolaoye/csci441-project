@@ -31,4 +31,4 @@ uv run python scripts/evaluate.py --checkpoint artifacts/baseline/model.keras \
   --split test --conditions clean rotation zoom brightness lowres --data-root /path/to/gtsrb
 ```
 
-Pick another preset from the table to train it, or see the [experiment guide](docs/experiments.md) for evaluating saved models and generating figures. Run the tests with `uv run pytest`.
+The evaluation conditions are defined in [`configs/evaluation.yaml`](configs/evaluation.yaml). Pick another preset from the table to train it, or see the [experiment guide](docs/experiments.md) for evaluating saved models and generating figures. Run the tests with `uv run pytest`.

@@ -38,7 +38,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
             "--data-root is required. Do not rely on the path stored by whoever trained the run.\n"
             "--conditions scores every named condition in one run and loads the checkpoint once.\n"
             "--condition scores one condition and defaults to clean. Parameters come from\n"
-            "evaluation.yaml when that file exists, otherwise from configs/evaluation.yaml.example.\n"
+            "configs/evaluation.yaml when it exists, otherwise from configs/evaluation.yaml.example.\n"
             "Each condition writes a new file and does not train the model.\n\n"
             "Use the validation split while comparing experiments. "
             "Reserve --split test for the final report."
@@ -73,7 +73,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
         "--conditions-config",
         default=argparse.SUPPRESS,
         help=(
-            "Evaluation conditions file. Omit this to use evaluation.yaml, "
+            "Evaluation conditions file. Omit this to use configs/evaluation.yaml, "
             "or configs/evaluation.yaml.example when that copy does not exist."
         ),
     )
