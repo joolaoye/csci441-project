@@ -12,7 +12,7 @@ reports/
 │   └── references.bib
 ├── final_report/
 │   ├── final_report.tex
-│   ├── references.tex
+│   ├── references.bib
 │   ├── figures/
 │   └── tables/
 └── README.md
@@ -73,10 +73,6 @@ pdflatex experiment_design.tex
 
 The compiled PDF is written to `reports/experiment_design/experiment_design.pdf`.
 
-Compile the proposal and experiment design from their respective directories so BibTeX can locate each `references.bib`.
-
-The first `pdflatex` run generates citation information, `bibtex` processes the bibliography, and the final two `pdflatex` runs resolve citations and references.
-
 ### Compiling the Final Report
 
 From the repository root:
@@ -84,10 +80,14 @@ From the repository root:
 ```bash
 cd reports/final_report
 pdflatex final_report.tex
+bibtex final_report
+pdflatex final_report.tex
 pdflatex final_report.tex
 ```
 
-The compiled PDF is written to `reports/final_report/final_report.pdf`. The final report includes its references directly from `references.tex`, which preserves the wording of the agreed Google Doc bibliography.
+The compiled PDF is written to `reports/final_report/final_report.pdf`.
+
+Compile each report from its own directory so BibTeX can locate its `references.bib`. The first `pdflatex` run collects citations, `bibtex` builds the IEEE bibliography, and the final two `pdflatex` runs resolve citations and cross-references.
 
 You can use VS Code with the LaTeX Workshop extension or any preferred editor to edit and preview the documents.
 

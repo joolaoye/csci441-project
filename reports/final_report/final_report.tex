@@ -8,6 +8,8 @@
 \usepackage{titlesec}
 \usepackage{fancyhdr}
 \usepackage{placeins}
+\usepackage[skip=7pt plus 1pt,indent=0pt]{parskip}
+\usepackage{etoolbox}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{
@@ -15,14 +17,12 @@
   pdfauthor={Joshua Olaoye, Chidubem Okoye, Mujahid Mohammed, Yohannes Nigusse, Kanchan Thakur}
 }
 
-% Page and paragraph formatting shared with the proposal and experiment design.
+% Page formatting shared with the proposal and experiment design.
 \pagestyle{fancy}
 \fancyhf{}
 \fancyfoot[R]{\footnotesize\bfseries Page \thepage}
 \renewcommand{\headrulewidth}{0pt}
 \renewcommand{\footrulewidth}{0pt}
-\setlength{\parindent}{1em}
-\setlength{\parskip}{0pt}
 \widowpenalty=10000
 \clubpenalty=10000
 
@@ -41,6 +41,10 @@
 \captionsetup{labelsep=period,font=small,labelfont=bf}
 \graphicspath{{figures/}}
 \urlstyle{same}
+
+% Let the bibliography generate the numbered References section and link targets.
+\patchcmd{\thebibliography}{\section*{\refname}}{\section{\refname}}{}
+  {\PackageError{final-report}{Could not number the references heading}{}}
 
 \begin{document}
 
@@ -64,13 +68,13 @@
 
 \section{Introduction}
 
-Traffic-sign recognition is an important component of autonomous driving and advanced driver-assistance systems (ADAS), enabling vehicles to identify regulatory information such as speed limits and stop signs from camera images [1]. Environmental factors such as changing illumination, varying weather conditions, partial occlusion, and viewing angle can affect the visual appearance of traffic signs and make accurate classification challenging [2].
+Traffic-sign recognition is an important component of autonomous driving and advanced driver-assistance systems (ADAS), enabling vehicles to identify regulatory information such as speed limits and stop signs from camera images \cite{dong2024applications}. Environmental factors such as changing illumination, varying weather conditions, partial occlusion, and viewing angle can affect the visual appearance of traffic signs and make accurate classification challenging \cite{stallkamp2011gtsrb}.
 
 In this study, we investigate how data augmentation techniques and CNN depth affect classification accuracy on clean traffic-sign images and images altered through rotation, zoom, brightness adjustments, and downsampling.
 
 \section{Background}
 
-Although deep neural networks have achieved high classification accuracy on standard traffic-sign benchmarks [3], Temel et al. found that challenging visual conditions can significantly reduce traffic-sign recognition performance [4]. Hendrycks and Dietterich also found that models with higher classification accuracy on clean images do not necessarily perform proportionally better on corrupted images [5]. However, these studies do not establish how different data augmentation strategies and convolutional depths compare in improving traffic-sign classification accuracy under varying visual conditions.
+Although deep neural networks have achieved high classification accuracy on standard traffic-sign benchmarks \cite{ciresan2012traffic}, Temel et al. found that challenging visual conditions can significantly reduce traffic-sign recognition performance \cite{temel2017cure}. Hendrycks and Dietterich also found that models with higher classification accuracy on clean images do not necessarily perform proportionally better on corrupted images \cite{hendrycks2019robustness}. However, these studies do not establish how different data augmentation strategies and convolutional depths compare in improving traffic-sign classification accuracy under varying visual conditions.
 
 \section{Experiment Design}
 
@@ -86,7 +90,7 @@ Although deep neural networks have achieved high classification accuracy on stan
 
 \subsection{Dataset and Data Preprocessing}
 
-In this study, we use the German Traffic Sign Recognition Benchmark (GTSRB), which contains 51,839 images across 43 traffic-sign classes, with varying illumination, resolution, viewing angles, and occlusion [2].
+In this study, we use the German Traffic Sign Recognition Benchmark (GTSRB), which contains 51,839 images across 43 traffic-sign classes, with varying illumination, resolution, viewing angles, and occlusion \cite{stallkamp2011gtsrb}.
 
 Images are converted to RGB, resized to 48 × 48 pixels, and normalized to [0, 1]. Training-only augmentation includes rotation (±10°), brightness adjustment (±0.1), and zoom (0.9× to 1.1×).
 
@@ -94,7 +98,6 @@ Images are converted to RGB, resized to 48 × 48 pixels, and normalized to [0, 1
 
 For RQ1, we vary the augmentation strategy while keeping the CNN architecture fixed. For RQ2, we vary convolutional depth without applying data augmentation. Both experiments share an unaugmented two-layer CNN as the baseline, with identical dataset splits and training hyperparameters.
 
-\clearpage
 \subsection{Model Architecture and Training Configuration}
 
 We implemented three CNN architectures with two, three, and four convolutional layers using TensorFlow/Keras. Each convolutional block uses batch normalization and ReLU activation. All three architectures use two max-pooling operations, global average pooling, and the same classification head.
@@ -118,7 +121,7 @@ We trained seven model configurations using the settings described in Table 1. F
 
 We used the validation set to monitor model performance during training. We then evaluated the selected checkpoints on the held-out test set under the five conditions described in Section 3.5. We recorded classification accuracy and macro-F1 scores for each evaluation condition and generated learning curves and confusion matrices to examine model convergence and classification errors.
 
-\clearpage
+\FloatBarrier
 \section{Results and Discussions}
 
 \subsection{Results}
@@ -156,12 +159,10 @@ The deeper models also had more parameters and different pooling placement, so w
 
 This study examined how data augmentation and CNN depth affect traffic-sign classification accuracy. Brightness-only augmentation achieved the highest clean test accuracy among the two-layer CNNs, while combined augmentation performed best under all four altered conditions among the two-layer CNNs. The four-layer CNN without augmentation outperformed all other configurations, achieving 96.96\% accuracy on clean test images. Our findings highlight the importance of evaluating models under varying visual conditions rather than relying on clean accuracy alone. Future work should investigate whether combining deeper CNN architectures with data augmentation further improves classification accuracy and whether these improvements persist across multiple training runs.
 
-\section{References}
-
-\input{references}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
 
 \clearpage
-\section*{Appendix}
 \appendix
 \counterwithin{figure}{section}
 \titleformat{\section}
@@ -171,9 +172,11 @@ This study examined how data augmentation and CNN depth affect traffic-sign clas
 
 The source code, experiment configurations, trained checkpoints, and evaluation artifacts are available in the project repository.
 
-GitHub repository: \url{https://github.com/joolaoye/csci441-project}
+\textbf{GitHub repository:}\\
+\url{https://github.com/joolaoye/csci441-project}
 
-Dataset: \href{https://www.kaggle.com/datasets/meowmeowmeowmeowmeow/gtsrb-german-traffic-sign}{German Traffic Sign Recognition Benchmark (GTSRB), Kaggle.}
+\textbf{Dataset:}\\
+\url{https://www.kaggle.com/datasets/meowmeowmeowmeowmeow/gtsrb-german-traffic-sign}
 
 \section{Classification Accuracy Comparisons}
 
