@@ -1,6 +1,6 @@
-# Shared baseline for the project. Pass this file to scripts/train.py.
-# training.yaml.example is available when someone wants to try other settings.
-experiment: baseline
+# RQ1: baseline with random rotation of up to ±10°.
+# Only `experiment` and `augmentation.rotation_degrees` differ from baseline.yaml.
+experiment: rotation_only
 seed: 42
 device: auto
 
@@ -23,6 +23,6 @@ training:
   optimizer: adam
 
 augmentation:
-  rotation_degrees: 0
+  rotation_degrees: 10
   brightness: 0
   zoom: 0

@@ -1,7 +1,8 @@
-# LaTeX build output. This ignores compiled paper PDFs in reports/ itself.
-# Selected copies in reports/tables/ and reports/figures/ can be committed.
-# Generated comparisons stay under artifacts/comparisons/.
+# LaTeX build output. Keep the three PDFs linked from reports/README.md.
 /reports/**/*.pdf
+!/reports/proposal.pdf
+!/reports/experiment_design.pdf
+!/reports/final_report.pdf
 *.aux
 *.bbl
 *.blg

@@ -1,17 +1,12 @@
-"""Read GTSRB and build a track-aware split.
+"""Read the Kaggle GTSRB extract and build a track-aware split.
 
-The benchmark is the 43-class German Traffic Sign Recognition Benchmark.
-Two extracts of that same benchmark are accepted:
-
-* Kaggle ``meowmeowmeowmeowmeow/gtsrb-german-traffic-sign``, with
-  ``Train.csv``, ``Test.csv``, ``Train/<class>/Class_Track_Frame.png``,
-  and ``Test/<index>.png``.
-* The official archive, with ``Final_Training/Images/00000/Track_Frame.ppm``
-  and ``GT-final_test.csv``.
+The Kaggle extract of the 43-class German Traffic Sign Recognition Benchmark
+contains ``Train.csv``, ``Test.csv``, ``Train/<class>/Class_Track_Frame.png``,
+and ``Test/<index>.png``.
 
 A training filename's track is the documented sequence id. Every frame of
-that physical sign stays in one split. The official test images are copied
-into the manifest and are not used for training or validation.
+that physical sign stays in one split. The manifest lists the official test
+images separately from training and validation.
 
 The split seed is ``--seed`` on ``scripts/prepare.py``. It is independent of
 the training seed. Training reads the manifest and does not split again.
@@ -31,7 +26,7 @@ from traffic_signs.data.labels import CLASS_NAMES
 
 logger = logging.getLogger(__name__)
 
-IMAGE_SUFFIXES = {".png", ".ppm", ".jpg", ".jpeg"}
+IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg"}
 OFFICIAL_TRAIN_IMAGES = 39209
 OFFICIAL_TEST_IMAGES = 12630
 
@@ -49,7 +44,7 @@ def prepare_dataset(
     overwrite: bool = False,
     enforce_counts: bool = True,
 ) -> dict:
-    """Read a local GTSRB extract, write the split manifest, and return a summary."""
+    """Write a split manifest from the Kaggle GTSRB extract and return a summary."""
     if isinstance(seed, bool) or not isinstance(seed, int) or seed < 0:
         raise DatasetError("--seed must be a non-negative integer.")
     if not 0 < validation_fraction <= 0.5:
@@ -62,19 +57,26 @@ def prepare_dataset(
             "Refusing to regenerate it. Pass --overwrite to replace it."
         )
 
+    if not root.is_dir():
+        raise DatasetError(
+            f"Dataset path does not exist: {root}. "
+            "Point --path at the extracted Kaggle GTSRB dataset."
+        )
     if (root / "labels.csv").is_file() and (root / "DATA").is_dir():
         raise DatasetError(
             f"{root} is the 52-class traffic-sign extract, not GTSRB. "
-            "Point --path at the 43-class German Traffic Sign Recognition Benchmark."
+            "Point --path at the 43-class Kaggle GTSRB dataset."
         )
-    layout = detect_layout(root)
-    logger.info("gtsrb_layout=%s", layout)
-    if layout == "kaggle":
-        training = read_kaggle_index(root, root / "Train.csv", tracked=True)
-        testing = read_kaggle_index(root, root / "Test.csv", tracked=False)
-    else:
-        training = read_official_training(root)
-        testing = read_official_test(root)
+
+    train_index = root / "Train.csv"
+    test_index = root / "Test.csv"
+    if not train_index.is_file() or not test_index.is_file():
+        raise DatasetError(
+            f"{root} does not contain the Kaggle GTSRB layout. "
+            "Point --path at the extracted folder containing Train.csv and Test.csv."
+        )
+    training = read_kaggle_index(root, train_index, tracked=True)
+    testing = read_kaggle_index(root, test_index, tracked=False)
     if enforce_counts and (
         len(training) != OFFICIAL_TRAIN_IMAGES or len(testing) != OFFICIAL_TEST_IMAGES
     ):
@@ -139,53 +141,24 @@ def prepare_dataset(
     }
 
 
-def detect_layout(root: Path) -> str:
-    """Return ``kaggle`` or ``official`` for a GTSRB extract."""
-    if not root.is_dir():
-        raise DatasetError(
-            f"Dataset path does not exist: {root}. "
-            "Point --path at an extracted GTSRB folder."
-        )
-    if (root / "Train.csv").is_file() and (root / "Test.csv").is_file():
-        return "kaggle"
-    if (root / "Final_Training" / "Images").is_dir() and (root / "GT-final_test.csv").is_file():
-        return "official"
-    raise DatasetError(
-        f"{root} is not a GTSRB extract. Expected the Kaggle files Train.csv, Test.csv, "
-        "Train/, and Test/, or the official Final_Training/Images directories and "
-        "GT-final_test.csv."
-    )
-
-
 def track_token(filename: str, class_id: int) -> str:
-    """Return the GTSRB track id encoded in one training filename.
-
-    Kaggle training names are ``ClassId_Track_Frame.png``. Official training
-    names are ``Track_Frame.ppm``. The track is only unique inside a class.
-    """
+    """Return the Kaggle training filename's track id, which is unique within a class."""
     parts = Path(filename).stem.split("_")
-    if not parts or not all(part.isdigit() for part in parts):
+    if len(parts) != 3 or not all(part.isdigit() for part in parts):
         raise DatasetError(
-            f"Cannot recover a GTSRB track from {filename}. "
-            "Expected ClassId_Track_Frame.png or Track_Frame.ppm."
+            f"Cannot recover a GTSRB track from {filename}. Expected ClassId_Track_Frame.png."
         )
-    if len(parts) == 3:
-        if int(parts[0]) != class_id:
-            raise DatasetError(
-                f"{filename} starts with class {int(parts[0])}, but the annotation says class {class_id}."
-            )
-        return parts[1]
-    if len(parts) == 2:
-        return parts[0]
-    raise DatasetError(
-        f"Cannot recover a GTSRB track from {filename}. "
-        "Expected ClassId_Track_Frame.png or Track_Frame.ppm."
-    )
+    filename_class = int(parts[0])
+    if filename_class != class_id:
+        raise DatasetError(
+            f"{filename} starts with class {filename_class}, but the annotation says class {class_id}."
+        )
+    return parts[1]
 
 
 def read_kaggle_index(root: Path, csv_path: Path, *, tracked: bool) -> list[dict]:
     """Read ``Train.csv`` or ``Test.csv`` from the Kaggle GTSRB extract."""
-    fieldnames, rows = _read_csv(csv_path, ",")
+    fieldnames, rows = _read_csv(csv_path)
     if "ClassId" not in fieldnames or "Path" not in fieldnames:
         raise DatasetError(f"{csv_path} must have ClassId and Path columns.")
     samples = []
@@ -208,70 +181,6 @@ def read_kaggle_index(root: Path, csv_path: Path, *, tracked: bool) -> list[dict
     return samples
 
 
-def read_official_training(root: Path) -> list[dict]:
-    """Read the official ``Final_Training/Images`` class folders."""
-    images = root / "Final_Training" / "Images"
-    class_dirs = [path for path in images.iterdir() if path.is_dir() and not path.name.startswith(".")]
-    samples = []
-    seen = set()
-    for class_dir in sorted(class_dirs, key=lambda path: path.name):
-        if len(class_dir.name) != 5 or not class_dir.name.isdigit():
-            raise DatasetError(f"Unexpected training class folder: {class_dir.name}")
-        class_id = int(class_dir.name)
-        csv_path = class_dir / f"GT-{class_dir.name}.csv"
-        fieldnames, rows = _read_csv(csv_path, ";")
-        if "Filename" not in fieldnames or "ClassId" not in fieldnames:
-            raise DatasetError(f"{csv_path} must have Filename and ClassId columns.")
-        for row in rows:
-            filename = (row.get("Filename") or "").strip()
-            annotated = _class_id(row.get("ClassId"), csv_path)
-            if annotated != class_id:
-                raise DatasetError(
-                    f"{csv_path} assigns {filename} to class {annotated}, but it is in folder {class_dir.name}."
-                )
-            path = class_dir / filename
-            _require_image(path)
-            relative = path.resolve().relative_to(root.resolve()).as_posix()
-            if relative in seen:
-                raise DatasetError(f"Duplicate training image {relative}.")
-            seen.add(relative)
-            samples.append(
-                {
-                    "id": relative,
-                    "label": class_id,
-                    "track": f"{class_id}/{track_token(filename, class_id)}",
-                }
-            )
-    if not samples:
-        raise DatasetError(f"{images} does not contain training images.")
-    samples.sort(key=lambda sample: sample["id"])
-    return samples
-
-
-def read_official_test(root: Path) -> list[dict]:
-    """Read the official held-out test images. They are not assigned to tracks."""
-    csv_path = root / "GT-final_test.csv"
-    fieldnames, rows = _read_csv(csv_path, ";")
-    if "Filename" not in fieldnames or "ClassId" not in fieldnames:
-        raise DatasetError(f"{csv_path} must have Filename and ClassId columns.")
-    samples = []
-    seen = set()
-    for row in rows:
-        filename = (row.get("Filename") or "").strip()
-        class_id = _class_id(row.get("ClassId"), csv_path)
-        path = root / "Final_Test" / "Images" / filename
-        _require_image(path)
-        relative = path.resolve().relative_to(root.resolve()).as_posix()
-        if relative in seen:
-            raise DatasetError(f"Duplicate test image {relative}.")
-        seen.add(relative)
-        samples.append({"id": relative, "label": class_id})
-    if not samples:
-        raise DatasetError(f"{csv_path} does not list any test images.")
-    samples.sort(key=lambda sample: sample["id"])
-    return samples
-
-
 def _class_table(training: list[dict], testing: list[dict], *, enforce_counts: bool):
     labels = {int(sample["label"]) for sample in training + testing}
     if not labels or min(labels) < 0 or labels != set(range(max(labels) + 1)):
@@ -284,13 +193,13 @@ def _class_table(training: list[dict], testing: list[dict], *, enforce_counts: b
     return num_classes, None
 
 
-def _read_csv(path: Path, delimiter: str) -> tuple[list[str], list[dict]]:
+def _read_csv(path: Path) -> tuple[list[str], list[dict]]:
     path = Path(path)
     if not path.is_file():
         raise DatasetError(f"Missing annotation file: {path}")
     try:
         with path.open(newline="", encoding="utf-8-sig") as handle:
-            reader = csv.DictReader(handle, delimiter=delimiter)
+            reader = csv.DictReader(handle)
             fieldnames = list(reader.fieldnames or [])
             rows = list(reader)
     except OSError as exc:

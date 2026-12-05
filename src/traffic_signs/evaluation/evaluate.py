@@ -53,33 +53,6 @@ def requested_condition_names(condition: str | None, conditions: list[str] | Non
     return names
 
 
-def evaluate_checkpoint(
-    checkpoint: Path,
-    split: str,
-    *,
-    project_dir: Path | None = None,
-    data_root: str | None = None,
-    condition: str = "clean",
-    conditions_path: Path | None = None,
-) -> dict:
-    """Score one saved model on validation or test data and write a new JSON file.
-
-    The training ``metrics.json`` is not modified. The model is not trained.
-    Each call writes a new evaluation file, including two evaluations that share
-    a condition name but use different parameters. The dataset TEST partition is
-    available for the final report; the log warns when it is used.
-    """
-    results = evaluate_conditions(
-        checkpoint,
-        split,
-        conditions=[condition],
-        project_dir=project_dir,
-        data_root=data_root,
-        conditions_path=conditions_path,
-    )
-    return results[0]
-
-
 def evaluate_conditions(
     checkpoint: Path,
     split: str,

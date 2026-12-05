@@ -31,7 +31,8 @@ def test_validation_track_count_rounds_half_up_and_keeps_both_sides():
 
 def test_gtsrb_track_token_uses_the_documented_sequence_id():
     assert track_token("00020_00004_00002.png", 20) == "00004"
-    assert track_token("00000_00001.ppm", 0) == "00000"
+    with pytest.raises(DatasetError, match="Expected ClassId_Track_Frame"):
+        track_token("00000_00001.ppm", 0)
     assert len(CLASS_NAMES) == 43
     assert OFFICIAL_TRAIN_IMAGES == 39209
     assert OFFICIAL_TEST_IMAGES == 12630
@@ -163,26 +164,16 @@ def test_fifty_two_class_extract_is_rejected(tmp_path):
         prepare_dataset(root, tmp_path / "manifest.json", enforce_counts=False)
 
 
-def test_official_archive_keeps_a_track_together_and_holds_out_the_test_set(tmp_path):
+def test_prepare_requires_the_kaggle_layout(tmp_path):
     root = tmp_path / "official"
-    _build_official_mini(root)
-    result = prepare_dataset(root, tmp_path / "manifest.json", seed=42, validation_fraction=0.25, enforce_counts=False)
-    manifest = result["manifest_body"]
-    grouped = [
-        sample["id"]
-        for split in ("train", "validation")
-        for sample in manifest["samples"][split]
-        if sample["track"] == "0/00000"
-    ]
-    assert grouped == [
-        "Final_Training/Images/00000/00000_00000.ppm",
-        "Final_Training/Images/00000/00000_00001.ppm",
-    ]
-    test_ids = {sample["id"] for sample in manifest["samples"]["test"]}
-    assert test_ids == {"Final_Test/Images/00000.ppm", "Final_Test/Images/00001.ppm"}
-    used = {sample["id"] for sample in manifest["samples"]["train"] + manifest["samples"]["validation"]}
-    assert used.isdisjoint(test_ids)
-    assert manifest["counts"]["test_images"] == 2
+    (root / "Final_Training" / "Images").mkdir(parents=True)
+    (root / "GT-final_test.csv").write_text("Filename;ClassId\n", encoding="utf-8")
+    manifest = tmp_path / "manifest.json"
+
+    with pytest.raises(DatasetError, match="Kaggle GTSRB layout"):
+        prepare_dataset(root, manifest, enforce_counts=False)
+
+    assert not manifest.exists()
 
 
 def test_manifest_rejects_ids_that_escape_the_dataset_root():
@@ -239,43 +230,11 @@ def _build_mini_dataset(root: Path) -> None:
     _write_index(root / "Test.csv", test_rows)
 
 
-def _build_official_mini(root: Path) -> None:
-    rows = []
-    for track, frames in (("00000", 2), ("00001", 1), ("00002", 1), ("00003", 1)):
-        for frame in range(frames):
-            name = f"{track}_{frame:05d}.ppm"
-            path = root / "Final_Training" / "Images" / "00000" / name
-            _write_image(path, (10, int(track[-1]), frame * 20))
-            rows.append([name, 8, 8, 1, 1, 6, 6, 0])
-    _write_official_csv(root / "Final_Training" / "Images" / "00000" / "GT-00000.csv", rows)
-    rows = []
-    for track in range(4):
-        name = f"{track:05d}_00000.ppm"
-        path = root / "Final_Training" / "Images" / "00001" / name
-        _write_image(path, (0, track * 20, 0))
-        rows.append([name, 8, 8, 1, 1, 6, 6, 1])
-    _write_official_csv(root / "Final_Training" / "Images" / "00001" / "GT-00001.csv", rows)
-    test_rows = []
-    for index, class_id in enumerate((0, 1)):
-        name = f"{index:05d}.ppm"
-        _write_image(root / "Final_Test" / "Images" / name, (0, 0, 30 + class_id))
-        test_rows.append([name, 8, 8, 1, 1, 6, 6, class_id])
-    _write_official_csv(root / "GT-final_test.csv", test_rows)
-
-
 def _write_index(path: Path, rows: list[list]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
         writer.writerow(["Width", "Height", "Roi.X1", "Roi.Y1", "Roi.X2", "Roi.Y2", "ClassId", "Path"])
-        writer.writerows(rows)
-
-
-def _write_official_csv(path: Path, rows: list[list]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.writer(handle, delimiter=";")
-        writer.writerow(["Filename", "Width", "Height", "Roi.X1", "Roi.Y1", "Roi.X2", "Roi.Y2", "ClassId"])
         writer.writerows(rows)
 
 

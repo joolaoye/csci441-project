@@ -25,12 +25,14 @@ def test_prepare_train_and_evaluate_require_a_dataset_path():
 
     train = _script("train")
     with pytest.raises(SystemExit):
-        train.parse_args(["--config", "training.yaml.example"])
-    trained = train.parse_args(["--config", "training.yaml.example", "--data-root", "/path/to/gtsrb"])
+        train.parse_args(["--config", "configs/training.yaml.example"])
+    trained = train.parse_args(
+        ["--config", "configs/training.yaml.example", "--data-root", "/path/to/gtsrb"]
+    )
     assert trained.data_root == "/path/to/gtsrb"
     with pytest.raises(SystemExit):
         train.parse_args(
-            ["--config", "training.yaml.example", "--data-root", "/path/to/gtsrb", "--run-name", "depth2"]
+            ["--config", "configs/training.yaml.example", "--data-root", "/path/to/gtsrb", "--run-name", "depth2"]
         )
 
     evaluate = _script("evaluate")

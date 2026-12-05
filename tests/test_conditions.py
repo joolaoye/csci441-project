@@ -20,7 +20,6 @@ from traffic_signs.evaluation.conditions import (
     normalize_condition,
 )
 from traffic_signs.evaluation.evaluate import (
-    evaluate_checkpoint,
     evaluate_conditions,
     requested_condition_names,
     score_split,
@@ -35,8 +34,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_shipped_evaluation_conditions_keep_generic_names():
-    conditions = load_conditions(ROOT / "evaluation.yaml.example")
-    assert load_conditions(ROOT / "evaluation.yaml") == conditions
+    conditions = load_conditions(ROOT / "configs" / "evaluation.yaml.example")
+    config = default_conditions_path(ROOT)
+    assert config == ROOT / "configs" / "evaluation.yaml"
+    assert load_conditions(config) == conditions
     assert set(conditions) == {"clean", "rotation", "zoom", "brightness", "lowres"}
     assert conditions["clean"]["type"] == "none"
     assert conditions["rotation"]["parameters"] == {"degrees": 10.0}
@@ -150,34 +151,26 @@ def test_clean_evaluation_matches_an_unconditioned_score_and_keeps_both_paramete
         num_classes=2,
         batch_size=2,
     )
-    clean_path = tmp_path / "conditions.yaml"
-    clean_path.write_text("conditions:\n  clean:\n    type: none\n  rotation:\n    type: rotation\n    degrees: 10\n", encoding="utf-8")
-    clean = evaluate_checkpoint(
+    conditions_path = tmp_path / "conditions.yaml"
+    conditions_path.write_text("conditions:\n  clean:\n    type: none\n  rotation:\n    type: rotation\n    degrees: 10\n", encoding="utf-8")
+    clean, first = evaluate_conditions(
         run_dir / "model.keras",
         "validation",
+        ["clean", "rotation"],
         project_dir=tmp_path,
         data_root=str(images),
-        condition="clean",
-        conditions_path=clean_path,
+        conditions_path=conditions_path,
     )
     assert clean["metrics"]["condition"]["type"] == "none"
     assert clean["metrics"]["accuracy"] == pytest.approx(plain["accuracy"])
-    first = evaluate_checkpoint(
-        run_dir / "model.keras",
-        "validation",
-        project_dir=tmp_path,
-        data_root=str(images),
-        condition="rotation",
-        conditions_path=clean_path,
-    )
     changed = tmp_path / "rotation15.yaml"
     changed.write_text("conditions:\n  clean:\n    type: none\n  rotation:\n    type: rotation\n    degrees: 15\n", encoding="utf-8")
-    second = evaluate_checkpoint(
+    (second,) = evaluate_conditions(
         run_dir / "model.keras",
         "validation",
+        ["rotation"],
         project_dir=tmp_path,
         data_root=str(images),
-        condition="rotation",
         conditions_path=changed,
     )
     assert first["results_path"] != second["results_path"]
@@ -396,13 +389,14 @@ def test_five_condition_tables_cover_depth_and_augmentation(tmp_path):
         compare_runs([baseline, rotation], "augmentation", tmp_path / "bad-zoom", conditions=["zoom"])
 
 
-def test_local_evaluation_file_is_preferred_over_the_example(tmp_path):
-    example = tmp_path / "evaluation.yaml.example"
+def test_active_evaluation_config_is_preferred_over_the_example(tmp_path):
+    example = tmp_path / "configs" / "evaluation.yaml.example"
+    example.parent.mkdir()
     example.write_text("conditions:\n  clean:\n    type: none\n", encoding="utf-8")
     assert default_conditions_path(tmp_path) == example
-    local = tmp_path / "evaluation.yaml"
-    local.write_text("conditions:\n  clean:\n    type: none\n", encoding="utf-8")
-    assert default_conditions_path(tmp_path) == local
+    active = tmp_path / "configs" / "evaluation.yaml"
+    active.write_text("conditions:\n  clean:\n    type: none\n", encoding="utf-8")
+    assert default_conditions_path(tmp_path) == active
 
 
 def test_one_evaluation_scores_every_requested_condition(tmp_path, monkeypatch):

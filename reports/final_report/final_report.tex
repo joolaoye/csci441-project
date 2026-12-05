@@ -1,0 +1,263 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+
+% Tables, figures, and accented names in the final report.
+\usepackage[T1]{fontenc}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[font=small,labelsep=period]{caption}
+\usepackage{placeins}
+
+% Page formatting
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[R]{\footnotesize\bfseries Page \thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Paragraph formatting
+\usepackage[skip=7pt plus 1pt,indent=0pt]{parskip}
+
+% Section formatting
+\titleformat{\section}
+  {\normalfont\normalsize\bfseries}
+  {\thesection.}{0.5em}{\MakeUppercase}
+
+\titlespacing*{\section}
+  {0pt}{16pt}{6pt}
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries}
+  {\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\titlespacing*{\subsubsection}{0pt}{7pt}{2pt}
+
+\widowpenalty=10000
+\clubpenalty=10000
+\setlength{\textfloatsep}{14pt plus 2pt minus 3pt}
+\graphicspath{{figures/}}
+\urlstyle{same}
+
+\begin{document}
+
+\noindent\hfill
+{\footnotesize\bfseries CSCI 441 Neural Networks, Final Report}
+\par
+
+\vspace{1.5em}
+
+\begin{center}
+    {\Large\bfseries
+    Multi-Class Traffic Sign Classification Using
+    \\Convolutional Neural Networks\par}
+
+    \vspace{0.9em}
+
+    {\small\bfseries
+    Joshua Olaoye, Chidubem Okoye, Mujahid Mohammed,
+    Yohannes Nigusse, Kanchan Thakur\par}
+\end{center}
+
+\vspace{1em}
+
+\section{Introduction}
+
+Traffic-sign recognition is an important component of autonomous driving and advanced driver-assistance systems (ADAS), enabling vehicles to identify regulatory information such as speed limits and stop signs from camera images \cite{dong2024applications}. Environmental factors such as changing illumination, varying weather conditions, partial occlusion, and viewing angle can affect the visual appearance of traffic signs and make accurate classification challenging \cite{stallkamp2011gtsrb}.
+
+In this study, we investigate how data augmentation techniques and CNN depth affect classification accuracy on clean traffic-sign images and images altered through rotation, zoom, brightness adjustments, and downsampling.
+
+\section{Background}
+
+Although deep neural networks have achieved high classification accuracy on standard traffic-sign benchmarks \cite{ciresan2012traffic}, Temel et al. found that challenging visual conditions can significantly reduce traffic-sign recognition performance \cite{temel2017cure}. Hendrycks and Dietterich also found that models with higher classification accuracy on clean images do not necessarily perform proportionally better on corrupted images \cite{hendrycks2019robustness}. However, these studies do not establish how different data augmentation strategies and convolutional depths compare in improving traffic-sign classification accuracy under varying visual conditions.
+
+\section{Experiment Design}
+
+\subsection{Research Questions}
+
+\begin{itemize}
+
+\item \textbf{RQ1:} How do different data augmentation strategies affect CNN classification accuracy on clean and altered traffic-sign images?
+
+\item \textbf{RQ2:} How does increasing the number of convolutional layers in a CNN affect its classification accuracy on clean and altered traffic-sign images?
+
+\end{itemize}
+
+\subsection{Dataset and Data Preprocessing}
+
+In this study, we use the German Traffic Sign Recognition Benchmark (GTSRB), which contains 51,839 images across 43 traffic-sign classes, with varying illumination, resolution, viewing angles, and occlusion \cite{stallkamp2011gtsrb}.
+
+Images are converted to RGB, resized to 48 × 48 pixels, and normalized to [0, 1]. Training-only augmentation includes rotation (±10°), brightness adjustment (±0.1), and zoom (0.9× to 1.1×).
+
+\subsection{Experimental Variables}
+
+For RQ1, we vary the augmentation strategy while keeping the CNN architecture fixed. For RQ2, we vary convolutional depth without applying data augmentation. Both experiments share an unaugmented two-layer CNN as the baseline, with identical dataset splits and training hyperparameters.
+
+\subsection{Model Architecture and Training Configuration}
+
+We implemented three CNN architectures with two, three, and four convolutional layers using TensorFlow/Keras. Each convolutional block uses batch normalization and ReLU activation. All three architectures use two max-pooling operations, global average pooling, and the same classification head.
+
+Table 1 summarizes the training configurations and hyperparameters shared across all three architectures.
+
+\input{tables/training_configuration}
+\FloatBarrier
+
+\subsection{Evaluation}
+
+We evaluated the models on clean, rotated (10°), zoomed (1.1×), brightness-adjusted (+0.1), and low-resolution images (downsampled to 24 × 24 and upsampled to 48 × 48). None of the models were trained on downsampled images.
+
+We used test accuracy as our primary evaluation metric and macro-F1 to account for class imbalance.
+
+\section{Experiment Procedure}
+
+We split the GTSRB training dataset into 31,380 training and 7,829 validation images, keeping images from the same track together to prevent data leakage and preserving class proportions as closely as possible. We reserved the official test set of 12,630 images for final evaluation.
+
+We trained seven model configurations using the settings described in Table 1. For RQ1, we trained five two-layer CNNs: one without augmentation (baseline), three with rotation, brightness, and zoom applied individually, and one combining all three augmentation strategies. For RQ2, we trained three-layer and four-layer CNNs without augmentation and compared them against the same baseline. Each configuration completed 42 epochs, and we selected its checkpoint with the highest clean validation accuracy.
+
+We used the validation set to monitor model performance during training. We then evaluated the selected checkpoints on the held-out test set under the five conditions described in Section 3.5. We recorded classification accuracy and macro-F1 scores for each evaluation condition and generated learning curves and confusion matrices to examine model convergence and classification errors.
+
+\FloatBarrier
+\section{Results and Discussions}
+
+\subsection{Results}
+
+Table 2 presents test accuracy under the five evaluation conditions and clean-test macro-F1 for all seven model configurations.
+
+\input{tables/test_results}
+\FloatBarrier
+
+\subsubsection*{RQ1: Data Augmentation}
+
+Among the two-layer CNNs, brightness-only augmentation achieved the highest clean test accuracy (73.29\%), compared to 67.21\% for the baseline. Combined augmentation achieved the highest accuracy under all four altered conditions and the highest mean accuracy across the five conditions (68.28\%). Rotation-only augmentation improved accuracy on rotated images from 57.56\% to 64.13\% but reduced accuracy under every other condition compared to the baseline.
+
+\subsubsection*{RQ2: Convolutional Depth}
+
+Clean test accuracy increased from 67.21\% to 90.85\% and 96.96\% as the number of convolutional layers increased from two to three and four. Clean macro-F1 also increased from 0.551 to 0.872 and 0.957. The four-layer CNN, trained without augmentation, outperformed all other configurations under every evaluation condition.
+
+\subsection{Discussion}
+
+\subsubsection*{RQ1: Data Augmentation}
+
+Each individual augmentation improved accuracy under its corresponding transformation, suggesting that exposing models to expected visual distortions during training helps them recognize similarly altered images. Brightness augmentation may also have improved clean accuracy because the original GTSRB images vary in illumination. Combined augmentation improved low-resolution accuracy from 49.68\% to 55.84\%, even though downsampling was not used during training. This suggests that its benefits extended beyond the transformations introduced during training.
+
+\subsubsection*{RQ2: Convolutional Depth}
+
+The deeper CNNs may have learned features that better distinguish visually similar traffic signs. For example, the two-layer baseline correctly classified only one of the 60 clean test images of 20 km/h speed-limit signs, while the four-layer CNN correctly classified all 60. Low resolution remained the most challenging condition across all configurations. Even the four-layer CNN misclassified 75 of 270 stop signs as no-entry signs under low resolution, indicating clean accuracy alone may not be sufficient for evaluating traffic-sign recognition.
+
+\subsubsection*{Limitations}
+
+The deeper models also had more parameters and different pooling placement, so we cannot attribute the improvements solely to depth. The training curves indicate that the shallower models had not fully converged after 42 epochs. Each configuration was trained using a single random seed, so we cannot assess the consistency of the observed improvements.
+
+\section{Conclusions}
+
+This study examined how data augmentation and CNN depth affect traffic-sign classification accuracy. Brightness-only augmentation achieved the highest clean test accuracy among the two-layer CNNs, while combined augmentation performed best under all four altered conditions among the two-layer CNNs. The four-layer CNN without augmentation outperformed all other configurations, achieving 96.96\% accuracy on clean test images. Our findings highlight the importance of evaluating models under varying visual conditions rather than relying on clean accuracy alone. Future work should investigate whether combining deeper CNN architectures with data augmentation further improves classification accuracy and whether these improvements persist across multiple training runs.
+
+\stepcounter{section}
+\renewcommand{\refname}{\thesection. References}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\clearpage
+\appendix
+\counterwithin{figure}{section}
+\titleformat{\section}
+  {\normalfont\normalsize\bfseries}{Appendix \thesection.}{0.5em}{\MakeUppercase}
+
+\section{Project Resources}
+
+The source code, experiment configurations, trained checkpoints, and evaluation artifacts are available in the project repository.
+
+\textbf{GitHub repository:}\\
+\url{https://github.com/joolaoye/csci441-project}
+
+\textbf{Dataset:}\\
+\url{https://www.kaggle.com/datasets/meowmeowmeowmeowmeow/gtsrb-german-traffic-sign}
+
+\section{Classification Accuracy Comparisons}
+
+Both comparisons use the same 12,630 held-out test images under the five evaluation conditions described in Section 3.5.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.77\linewidth]{rq1_test_accuracy.png}
+    \caption{Test accuracy across augmentation strategies (RQ1).}
+    \label{fig:aug-test}
+\end{figure}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.77\linewidth]{rq2_test_accuracy.png}
+    \caption{Test accuracy across convolutional depths (RQ2).}
+    \label{fig:depth-test}
+\end{figure}
+
+\clearpage
+
+\section{Training and Convergence}
+
+The learning curves show 42 epochs for each configuration. The selected checkpoint is marked in each panel.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.86\linewidth]{rq1_learning_accuracy.png}
+    \caption{Training and validation accuracy by augmentation strategy.}
+    \label{fig:aug-accuracy}
+\end{figure}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.86\linewidth]{rq1_learning_loss.png}
+    \caption{Training and validation loss by augmentation strategy.}
+    \label{fig:aug-loss}
+\end{figure}
+
+\clearpage
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{rq2_learning_accuracy.png}
+    \caption{Training and validation accuracy by convolutional depth.}
+    \label{fig:depth-accuracy}
+\end{figure}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{rq2_learning_loss.png}
+    \caption{Training and validation loss by convolutional depth.}
+    \label{fig:depth-loss}
+\end{figure}
+
+\clearpage
+
+\section{Classification Error Analysis}
+
+The confusion matrices are row-normalized by true class and use the same color scale. They support the classification-error analysis in Section 5.2.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{baseline_clean_confusion.png}
+    \caption{Two-layer baseline: clean test images.}
+    \label{fig:baseline-clean}
+\end{figure}
+
+\clearpage
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{depth4_clean_confusion.png}
+    \caption{Four-layer CNN: clean test images.}
+    \label{fig:depth4-clean}
+\end{figure}
+
+\clearpage
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{depth4_lowres_confusion.png}
+    \caption{Four-layer CNN: low-resolution test images.}
+    \label{fig:depth4-lowres}
+\end{figure}
+
+\end{document}

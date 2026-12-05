@@ -18,7 +18,7 @@ Owner: Jon (Yohannes Nigusse). One training run, seed 42. All numbers are **vali
 
 ## Results: same 7,829 validation images under five conditions
 
-All five evaluations use one checkpoint, the committed `evaluation.yaml`, and identical image IDs (`sample_ids_sha256` `8d88abc9…`).
+All five evaluations use one checkpoint, the committed [`configs/evaluation.yaml`](../../configs/evaluation.yaml), and identical image IDs (`sample_ids_sha256` `8d88abc9…`).
 
 | Condition | Accuracy | Drop from clean | Macro-F1 | Loss |
 |---|---:|---:|---:|---:|

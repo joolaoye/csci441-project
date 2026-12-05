@@ -24,12 +24,12 @@ class ConditionError(ValueError):
 
 
 def default_conditions_path(project_dir: Path) -> Path:
-    """Use a local ``evaluation.yaml`` when it exists, otherwise the example."""
-    project_dir = Path(project_dir)
-    local = project_dir / "evaluation.yaml"
-    if local.is_file():
-        return local
-    return project_dir / "evaluation.yaml.example"
+    """Use the active evaluation config when it exists, otherwise the example."""
+    config_dir = Path(project_dir) / "configs"
+    active = config_dir / "evaluation.yaml"
+    if active.is_file():
+        return active
+    return config_dir / "evaluation.yaml.example"
 
 
 def load_conditions(path: Path | str) -> dict[str, dict]:

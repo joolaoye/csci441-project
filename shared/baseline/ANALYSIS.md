@@ -18,7 +18,7 @@ Owner: Chidubem Okoye. One training run, seed 42. All numbers are **validation**
 
 ## Results: same 7,829 validation images under five conditions
 
-All five evaluations use one checkpoint, the committed `evaluation.yaml`, and identical image IDs (`sample_ids_sha256` `8d88abc9…`, the same set as depth3 and depth4).
+All five evaluations use one checkpoint, the committed [`configs/evaluation.yaml`](../../configs/evaluation.yaml), and identical image IDs (`sample_ids_sha256` `8d88abc9…`, the same set as depth3 and depth4).
 
 | Condition | Accuracy | Drop from clean | Macro-F1 | Loss |
 |---|---:|---:|---:|---:|

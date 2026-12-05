@@ -1,0 +1,22 @@
+\begin{table}[!htbp]
+    \centering
+    \refstepcounter{table}
+    \label{tab:training}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
+        \toprule
+        \textbf{Hyperparameter} & \textbf{Value} \\
+        \midrule
+        Filters per convolutional layer & 64 \\
+        Convolutional kernel size & 3 × 3 \\
+        Max-pooling size & 2 × 2 \\
+        Dropout & 0.2 \\
+        Dense units & 128 \\
+        Epochs & 42 \\
+        Batch size & 64 \\
+        Learning rate & 0.001 \\
+        Optimizer & Adam \\
+        Loss & Sparse categorical cross-entropy \\
+        Random seed & 42 \\
+        \bottomrule
+    \end{tabular*}
+\end{table}

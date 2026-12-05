@@ -9,7 +9,7 @@ from PIL import Image
 from tensorflow import keras
 
 from traffic_signs.data.labels import class_name_for_model
-from traffic_signs.evaluation.evaluate import evaluate_checkpoint
+from traffic_signs.evaluation.evaluate import evaluate_conditions
 from traffic_signs.inference.predict import predict_image
 from traffic_signs.models.cnn import build_cnn
 from traffic_signs.training.trainer import selection_callbacks
@@ -85,7 +85,7 @@ def test_checkpoint_keeps_the_highest_clean_validation_accuracy(tmp_path):
 
 def test_evaluate_rejects_the_training_split():
     with pytest.raises(ValueError, match="validation"):
-        evaluate_checkpoint(Path("missing.keras"), "train")
+        evaluate_conditions(Path("missing.keras"), "train", ["clean"])
 
 
 def _write_run_files(run_dir: Path) -> None:

@@ -1,5 +1,5 @@
-# Experimental copy of the evaluation conditions. The project uses evaluation.yaml.
-# Evaluation and condition previews use evaluation.yaml when it exists,
+# Example evaluation conditions.
+# Evaluation and condition previews use configs/evaluation.yaml when it exists,
 # and this example otherwise.
 #
 # Condition names stay generic. Edit the values rather than adding

@@ -8,7 +8,7 @@ import pytest
 from PIL import Image
 
 from traffic_signs.data.splits import DatasetError
-from traffic_signs.evaluation.evaluate import evaluate_checkpoint
+from traffic_signs.evaluation.evaluate import evaluate_conditions
 from traffic_signs.inference.predict import predict_image
 from traffic_signs.training.trainer import train
 from traffic_signs.utils.runs import file_sha256, write_json
@@ -65,7 +65,9 @@ def test_smoke_training_writes_checkpoint_metrics_and_can_be_evaluated(tmp_path)
     assert metrics["num_samples"] == 4
     assert len(metrics["confusion_matrix"]) == 2
 
-    evaluation = evaluate_checkpoint(run_dir / "model.keras", "validation", project_dir=tmp_path)
+    (evaluation,) = evaluate_conditions(
+        run_dir / "model.keras", "validation", ["clean"], project_dir=tmp_path
+    )
     assert metrics_path.read_bytes() == original_metrics
     assert evaluation["metrics"]["split"] == "validation"
     assert evaluation["results_path"].parent == run_dir / "evaluations"

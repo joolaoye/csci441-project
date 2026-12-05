@@ -1,35 +1,10 @@
-# Shared runs
+# Saved Models and Results
 
-Drop a finished experiment here. Commit the folder with the run.
+This archive contains the seven trained traffic-sign classifiers contributed by the team.
 
-Copy the run directory from the machine that trained it:
+- **Two layers** — [Baseline without augmentation](baseline/), [rotation only](rotate_only/), [zoom only](zoom_only/), [brightness only](brightness_only/), and [combined augmentation](combined/).
+- **Deeper models** — [Three layers](depth3/) and [four layers](depth4/), both trained without augmentation to measure the effect of depth.
 
-```text
-shared/<experiment>/
-├── config.yaml
-├── metadata.json
-├── metrics.json
-├── history.csv
-├── model.keras
-├── figures/        # optional
-└── evaluations/    # needed for condition comparisons
-```
+Each folder contains the model checkpoint, training configuration and history, validation metrics, and saved predictions and scores for clean and altered images.
 
-`artifacts/<experiment>/` is that directory. Commit the copy under `shared/`. A teammate uses that path in place of `artifacts/<experiment>`:
-
-```bash
-uv run python scripts/report.py run \
-  --run shared/rotation10
-
-uv run python scripts/evaluate.py \
-  --checkpoint shared/depth2/model.keras \
-  --split validation \
-  --condition rotation \
-  --data-root /path/to/gtsrb
-
-uv run python scripts/report.py compare \
-  --type augmentation \
-  --runs shared/baseline shared/rotation10
-```
-
-`--data-root` is still that person's own GTSRB extract. The saved `config.yaml` records the path used during training, which will not match another machine.
+[Final report](../reports/final_report.pdf) · [Experiment guide](../docs/experiments.md)
